@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useUserPreferences } from "@/hooks/useUserPreferences";
 import {
   Home,
   PlusCircle,
@@ -21,8 +20,6 @@ import {
   FileCheck,
   Upload,
   Clock,
-  Bitcoin,
-  Calendar,
   BarChart4,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,50 +29,34 @@ const navItems = [
   { path: "/app", icon: Home, label: "Início" },
   { path: "/banks", icon: Landmark, label: "Contas" },
   { path: "/cards", icon: CreditCard, label: "Cartões" },
-  { path: "/subscriptions", icon: Calendar, label: "Assinaturas" },
   { path: "#more", icon: MoreHorizontal, label: "Mais", isMore: true },
 ];
 
-// moreItems moved inside component to be reactive to preferences
+const moreItems = [
+  { icon: CreditCard, label: "Meus Cartões", path: "/cards", desc: "Gerenciar cartões e faturas" },
+  { icon: Target, label: "Metas e Objetivos", path: "/goals", desc: "Planeje seus sonhos" },
+  { icon: Clock, label: "Histórico", path: "/history", desc: "Ver todas as movimentações" },
+  { icon: Landmark, label: "Contas Bancárias", path: "/banks", desc: "Gerenciar contas e saldos" },
+  { icon: Upload, label: "Importar Fatura", path: "/cards/import", desc: "Importar PDF ou CSV de fatura" },
+  { icon: BarChart4, label: "Relatórios e Análises", path: "/reports", desc: "Gráficos e insights do mês" },
+  { icon: Tag, label: "Categorias", path: "/categories", desc: "Suas categorias de gastos" },
+  { icon: Settings, label: "Configurações", path: "/settings", desc: "Conta e preferências" },
+  { icon: HelpCircle, label: "Ajuda", path: "/help", desc: "Dúvidas e suporte" },
+  { icon: FileCheck, label: "Termos de Uso", path: "/terms", desc: "Nossos termos" },
+  { icon: Shield, label: "Privacidade", path: "/privacy", desc: "Política de dados" },
+];
 
 export function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
-  const { preferences } = useUserPreferences();
-
-  const moreItems = useMemo(() => {
-    const items = [
-      { icon: CreditCard, label: "Meus Cartões", path: "/cards", desc: "Gerenciar cartões e faturas" },
-      { icon: Target, label: "Metas e Objetivos", path: "/goals", desc: "Planeje seus sonhos" },
-      { icon: Tag, label: "Assinaturas", path: "/subscriptions", desc: "Seus gastos recorrentes" },
-      { icon: Clock, label: "Histórico", path: "/history", desc: "Ver todas as movimentações" },
-      { icon: Landmark, label: "Contas Bancárias", path: "/banks", desc: "Gerenciar contas e saldos" },
-
-    ];
-    if (preferences.cryptoEnabled) {
-      items.push({ icon: Bitcoin, label: "Carteira Cripto", path: "/crypto-wallet", desc: "Investimentos em criptomoedas" });
-    }
-    items.push(
-      { icon: Upload, label: "Importar Fatura", path: "/cards/import", desc: "Importar PDF ou CSV de fatura" },
-      { icon: BarChart4, label: "Relatórios e Análises", path: "/reports", desc: "Gráficos e insights do mês" },
-      { icon: Tag, label: "Categorias", path: "/categories", desc: "Suas categorias de gastos" },
-      { icon: Settings, label: "Configurações", path: "/settings", desc: "Conta e preferências" },
-      { icon: HelpCircle, label: "Ajuda", path: "/help", desc: "Dúvidas e suporte" },
-      { icon: FileCheck, label: "Termos de Uso", path: "/terms", desc: "Nossos termos" },
-      { icon: Shield, label: "Privacidade", path: "/privacy", desc: "Política de dados" },
-    );
-    return items;
-  }, [preferences.cryptoEnabled]);
 
   const handleFabClick = () => {
     setIsMoreOpen(false);
 
     // Context-aware additions
-    if (location.pathname.startsWith("/subscriptions")) {
-      navigate("/subscriptions/add");
-    } else if (location.pathname.startsWith("/banks")) {
+    if (location.pathname.startsWith("/banks")) {
       navigate("/banks/add");
     } else if (location.pathname.startsWith("/cards") && !location.pathname.includes("/import")) {
       navigate("/cards/add");
@@ -83,8 +64,6 @@ export function BottomNav() {
       navigate("/goals/add");
     } else if (location.pathname.startsWith("/receivables")) {
       navigate("/receivables/add");
-    } else if (location.pathname.startsWith("/crypto-wallet")) {
-      navigate("/crypto-wallet/add");
     } else {
       setIsSheetOpen(true);
     }
@@ -123,9 +102,7 @@ export function BottomNav() {
               onClick={handleFabClick}
               className="fixed bottom-20 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full gradient-warm shadow-large"
             >
-              {location.pathname.startsWith("/subscriptions") ? (
-                <Calendar className="h-7 w-7 text-primary-foreground" />
-              ) : location.pathname.startsWith("/banks") ? (
+              {location.pathname.startsWith("/banks") ? (
                 <Landmark className="h-7 w-7 text-primary-foreground" />
               ) : location.pathname.startsWith("/cards") ? (
                 <CreditCard className="h-7 w-7 text-primary-foreground" />
@@ -285,9 +262,8 @@ export function BottomNav() {
             const isActive = !item.isMore && location.pathname === item.path;
             const isCardsActive = item.path === "/cards" && (location.pathname.startsWith("/cards") || location.pathname.startsWith("/credit-cards"));
             const isBanksActive = item.path === "/banks" && location.pathname.startsWith("/banks");
-            const isSubscriptionsActive = item.path === "/subscriptions" && location.pathname.startsWith("/subscriptions");
             const isHistoryActive = item.path === "/history" && location.pathname === "/history";
-            const active = isActive || isCardsActive || isBanksActive || isSubscriptionsActive || isHistoryActive;
+            const active = isActive || isCardsActive || isBanksActive || isHistoryActive;
             const Icon = item.icon;
 
             if (item.isMore) {

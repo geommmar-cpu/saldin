@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CreditCard, Banknote, HandCoins, Receipt, LucideIcon, Calendar } from "lucide-react";
-import { BankLogo } from "@/components/BankLogo";
+import { CreditCard, Banknote, HandCoins, Receipt, LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/balanceCalculations";
-import { format, isToday, isThisWeek, isAfter, startOfMonth } from "date-fns";
+import { format, isToday, isThisWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { parseLocalDate } from "@/lib/dateUtils";
 import type { ExpenseRow } from "@/hooks/useExpenses";
@@ -18,7 +17,7 @@ type TimePeriod = "today" | "week" | "month";
 
 interface TransactionItem {
   id: string;
-  type: "expense" | "income" | "debt" | "receivable" | "credit_card" | "subscription";
+  type: "expense" | "income" | "debt" | "receivable" | "credit_card";
   amount: number;
   description: string;
   date: Date;
@@ -36,8 +35,6 @@ interface TransactionsSectionProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   receivables: any[];
   creditCardInstallments: (CreditCardInstallment & { purchase: CreditCardPurchase & { card: CreditCardType } })[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  subscriptions?: any[];
   selectedMonth: Date;
 }
 
@@ -47,7 +44,6 @@ export function TransactionsSection({
   debts,
   receivables,
   creditCardInstallments,
-  subscriptions = [],
   selectedMonth,
 }: TransactionsSectionProps) {
   const navigate = useNavigate();
@@ -63,19 +59,18 @@ export function TransactionsSection({
         : "";
 
       const txDate = e.date ? parseLocalDate(e.date) : new Date(e.created_at);
-      const isSub = e.description?.startsWith("Assinatura: ");
       const isPendingStatus = e.status === "pending";
       const needsConfirmation = isPendingStatus || !e.category_id;
 
       items.push({
         id: e.id,
-        type: isSub ? "subscription" : "expense",
+        type: "expense",
         amount: Number(e.amount),
         description: `${e.description}${installmentLabel}`,
         date: txDate,
-        icon: isSub ? Calendar : Receipt,
-        color: isSub ? "text-primary" : (isPendingStatus ? "text-muted-foreground" : "text-impulse"),
-        bg: isSub ? "bg-primary/10" : (isPendingStatus ? "bg-muted" : "bg-impulse/10"),
+        icon: Receipt,
+        color: isPendingStatus ? "text-muted-foreground" : "text-impulse",
+        bg: isPendingStatus ? "bg-muted" : "bg-impulse/10",
         status: e.status,
         pending: needsConfirmation,
       });
@@ -143,45 +138,17 @@ export function TransactionsSection({
         ? ` · ${inst.installment_number}/${purchase.total_installments}`
         : "";
       const purchaseDate = purchase?.created_at ? new Date(purchase.created_at) : new Date(inst.created_at);
-      const isSub = purchase?.description?.startsWith("Assinatura: ");
 
       items.push({
         id: inst.id,
-        type: isSub ? "subscription" : "credit_card",
+        type: "credit_card",
         amount: Number(inst.amount),
         description: `${purchase?.description || "Cartão"} · ${purchase?.card?.card_name || ""}${installmentLabel}`,
         date: purchaseDate,
-        icon: isSub ? Calendar : CreditCard,
-        color: isSub ? "text-primary" : "text-obligation",
-        bg: isSub ? "bg-primary/10" : "bg-obligation/10",
+        icon: CreditCard,
+        color: "text-obligation",
+        bg: "bg-obligation/10",
       });
-    });
-
-    // Add projected subscriptions
-    subscriptions.forEach(sub => {
-      if (sub.status !== 'active') return;
-
-      // Only show if subscription was already created by this month
-      const subCreatedAt = new Date(sub.created_at);
-      if (isAfter(startOfMonth(subCreatedAt), startOfMonth(selectedMonth))) return;
-
-      const hasExecuted = items.some(item =>
-        item.type === "subscription" &&
-        item.description.includes(sub.name)
-      );
-
-      if (!hasExecuted) {
-        items.push({
-          id: `proj-${sub.id}`,
-          type: "subscription",
-          amount: Number(sub.amount),
-          description: `Assinatura: ${sub.name}`,
-          date: new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), sub.billing_date || 1),
-          icon: Calendar,
-          color: "text-primary",
-          bg: "bg-primary/10",
-        });
-      }
     });
 
     // Filter by time period
@@ -192,7 +159,7 @@ export function TransactionsSection({
     });
 
     return filtered.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 20);
-  }, [expenses, incomes, debts, receivables, creditCardInstallments, subscriptions, selectedMonth, period]);
+  }, [expenses, incomes, debts, receivables, creditCardInstallments, selectedMonth, period]);
 
   const handleClick = (item: TransactionItem) => {
     if (!item.id) return;
@@ -203,18 +170,6 @@ export function TransactionsSection({
       case "receivable": navigate(`/receivables/${item.id}`); break;
       case "credit_card":
         navigate(`/expenses/cc-${item.id}`);
-        break;
-      case "subscription":
-        // Projected subscriptions (id starts with "proj-") go to the subscriptions list
-        if (item.id.startsWith("proj-")) {
-          navigate(`/subscriptions`);
-        } else if (item.id.length > 30) {
-          // Real expense-based subscription (UUID)
-          navigate(`/expenses/${item.id}`);
-        } else {
-          // Credit card based subscription installment
-          navigate(`/expenses/cc-${item.id}`);
-        }
         break;
       default:
         if (item.pending) {
@@ -231,7 +186,6 @@ export function TransactionsSection({
       case "income": return <Banknote className="w-3.5 h-3.5" />;
       case "receivable": return <HandCoins className="w-3.5 h-3.5" />;
       case "debt": return <CreditCard className="w-3.5 h-3.5" />;
-      case "subscription": return <Calendar className="w-3.5 h-3.5" />;
       default: return <Receipt className="w-3.5 h-3.5" />;
     }
   };
@@ -242,7 +196,6 @@ export function TransactionsSection({
     debt: "Dívida",
     receivable: "A receber",
     credit_card: "Cartão",
-    subscription: "Gasto Recorrente",
   };
 
   // Group by Date
@@ -318,11 +271,7 @@ export function TransactionsSection({
                         "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors",
                         "bg-muted/50 group-hover:bg-background/80 dark:group-hover:bg-muted"
                       )}>
-                        {tx.type === "subscription" ? (
-                          <BankLogo bankName={tx.description.replace("Assinatura: ", "")} size="sm" />
-                        ) : (
-                          <tx.icon className={cn("w-4 h-4", tx.color)} />
-                        )}
+                        <tx.icon className={cn("w-4 h-4", tx.color)} />
                       </div>
 
                       <div className="flex-1 text-left min-w-0">

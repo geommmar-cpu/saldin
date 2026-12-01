@@ -12,16 +12,14 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   onboardingCompleted: false,
   fixedIncome: 0,
   variableIncome: 0,
-  cryptoEnabled: false,
 };
 
 // Keys that are persisted to the backend (profiles table)
-const DB_SYNCED_KEYS: (keyof UserPreferences)[] = ["darkMode", "cryptoEnabled"];
+const DB_SYNCED_KEYS: (keyof UserPreferences)[] = ["darkMode"];
 
 // Map frontend key names to DB column names
 const KEY_TO_COLUMN: Record<string, string> = {
   darkMode: "dark_mode",
-  cryptoEnabled: "crypto_enabled",
 };
 
 export function useUserPreferences() {
@@ -68,10 +66,10 @@ export function useUserPreferences() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("dark_mode, crypto_enabled")
+        .select("dark_mode")
         .eq("user_id", session.user.id)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .maybeSingle() as { data: { dark_mode?: boolean; crypto_enabled?: boolean } | null; error: any };
+        .maybeSingle() as { data: { dark_mode?: boolean } | null; error: any };
 
       if (error) {
         console.error("Error fetching user settings:", error);
@@ -83,7 +81,6 @@ export function useUserPreferences() {
         setPreferences((prev) => ({
           ...prev,
           darkMode: data.dark_mode ?? prev.darkMode,
-          cryptoEnabled: data.crypto_enabled ?? prev.cryptoEnabled,
         }));
       }
     };
@@ -139,7 +136,6 @@ export function useUserPreferences() {
     setPreferences((prev) => ({
       ...DEFAULT_PREFERENCES,
       darkMode: prev.darkMode,
-      cryptoEnabled: prev.cryptoEnabled,
     }));
     // Clean up old migration keys only
     localStorage.removeItem("onboarding_completed");

@@ -6,7 +6,6 @@ import {
   Lock,
   PiggyBank,
   Info,
-  Bitcoin,
   TrendingUp,
   AlertTriangle,
 } from "lucide-react";
@@ -35,8 +34,6 @@ import {
 
 interface BalanceHeroProps {
   balance: BalanceBreakdown;
-  cryptoTotal?: number;
-  cryptoEnabled?: boolean;
 }
 
 const chartConfig = {
@@ -54,9 +51,8 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export function BalanceHero({ balance, cryptoTotal = 0, cryptoEnabled = false }: BalanceHeroProps) {
+export function BalanceHero({ balance }: BalanceHeroProps) {
   const [expanded, setExpanded] = useState(false);
-  const patrimonioTotal = balance.saldoBruto + cryptoTotal;
 
   const total = Math.max(1, balance.saldoLivre) + balance.saldoComprometido + balance.saldoGuardado;
 
@@ -318,35 +314,7 @@ export function BalanceHero({ balance, cryptoTotal = 0, cryptoEnabled = false }:
                   </div>
                 </div>
               )}
-
-              {cryptoEnabled && cryptoTotal > 0 && (
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F7931A]/5 border border-[#F7931A]/10">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#F7931A]/10 flex items-center justify-center">
-                      <Bitcoin className="w-4 h-4 text-[#F7931A]" />
-                    </div>
-                    <div>
-                      <p className="max-w-[100vw] leading-relaxed text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Criptoativos</p>
-                      <AnimatedAmount
-                        value={cryptoTotal}
-                        className="max-w-[100vw] leading-relaxed text-sm leading-relaxed font-bold text-foreground"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
-
-            {/* Total Net Worth - Premium Style */}
-            {cryptoEnabled && cryptoTotal > 0 && (
-              <div className="p-4 rounded-[2rem] bg-gradient-to-r from-primary/10 to-accent/10 flex flex-col items-center gap-1">
-                <p className="max-w-[100vw] leading-relaxed text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground/60">Patrimônio Real</p>
-                <AnimatedAmount
-                  value={patrimonioTotal}
-                  className="max-w-[100vw] leading-relaxed text-xl font-serif font-bold text-primary"
-                />
-              </div>
-            )}
           </motion.div>
         )}
       </AnimatePresence>

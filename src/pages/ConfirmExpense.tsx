@@ -20,7 +20,6 @@ import { useCreateCreditCardPurchase, useCreditCards } from "@/hooks/useCreditCa
 import { useCreateReceivable } from "@/hooks/useReceivables";
 import { useBankAccounts, useUpdateBankBalance } from "@/hooks/useBankAccounts";
 import { useCashAccount } from "@/hooks/useCashAccount";
-import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { DeleteExpenseDialog } from "@/components/expense/DeleteExpenseDialog";
@@ -109,10 +108,9 @@ export const ConfirmExpense = () => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   // Hooks
-  const { data: existingExpense, isLoading: isLoadingExpense } = useExpenseById(id && !id.startsWith("proj-") && id !== "new" ? id : undefined);
-  const { data: subscriptions = [] } = useSubscriptions();
+  const { data: existingExpense, isLoading: isLoadingExpense } = useExpenseById(id && id !== "new" ? id : undefined);
   const { allCategories, customCategories } = useAllCategories();
-  const isNew = id === "new" || (id?.startsWith("proj-"));
+  const isNew = id === "new";
 
   const [amount, setAmount] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -140,7 +138,7 @@ export const ConfirmExpense = () => {
   const [selectedEmotion, setSelectedEmotion] = useState<EmotionType | undefined>();
   const [wouldDoAgain, setWouldDoAgain] = useState<boolean | undefined>();
 
-  // Sync state when existingExpense or subscription projection loads
+  // Sync state when existingExpense loads
   useEffect(() => {
     if (existingExpense) {
       setAmount(Number(existingExpense.amount));
@@ -149,21 +147,12 @@ export const ConfirmExpense = () => {
       if (existingExpense.bank_account_id) setSelectedBankId(existingExpense.bank_account_id);
       if (existingExpense.payment_method) setPaymentMethod(existingExpense.payment_method as PaymentMethod);
       if (existingExpense.emotion) setSelectedEmotion(existingExpense.emotion as EmotionType);
-    } else if (id?.startsWith("proj-")) {
-      const subId = id.replace("proj-", "");
-      const sub = subscriptions.find(s => s.id === subId);
-      if (sub) {
-        setAmount(Number(sub.amount));
-        setDescription(`Assinatura: ${sub.name}`);
-        if (sub.category_id) setCategory(sub.category_id);
-        setIsRecurring(true);
-      }
     } else if (location.state?.amount) {
       setAmount(location.state.amount);
     } else if (isNew) {
       setAmount(0);
     }
-  }, [existingExpense, subscriptions, id, location.state, isNew]);
+  }, [existingExpense, id, location.state, isNew]);
 
   const isLoading = isLoadingExpense || isCreatingCash;
 

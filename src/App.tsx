@@ -55,14 +55,9 @@ const BankAccountDetail = lazy(() => import("./pages/BankAccountDetail"));
 const EditBankAccount = lazy(() => import("./pages/EditBankAccount"));
 const EditCreditCard = lazy(() => import("./pages/EditCreditCard"));
 const BankTransfer = lazy(() => import("./pages/BankTransfer"));
-const CryptoWallets = lazy(() => import("./pages/CryptoWallets"));
-const AddCryptoWallet = lazy(() => import("./pages/AddCryptoWallet"));
-const CryptoWalletDetail = lazy(() => import("./pages/CryptoWalletDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const StyleGuide = lazy(() => import("./pages/StyleGuide"));
 const Categories = lazy(() => import("./pages/Categories"));
-const Subscriptions = lazy(() => import("./pages/Subscriptions"));
-const AddSubscription = lazy(() => import("./pages/AddSubscription"));
 const DebugStress = lazy(() => import("./pages/DebugStress"));
 const SubscriptionExpired = lazy(() => import("./pages/SubscriptionExpired"));
 
@@ -163,21 +158,8 @@ export function App() {
               <Route path="/banks/:id/edit" element={<OnboardingRoute><EditBankAccount /></OnboardingRoute>} />
               <Route path="/banks/transfer" element={<OnboardingRoute><BankTransfer /></OnboardingRoute>} />
 
-              {/* Crypto Wallets */}
-              <Route path="/crypto-wallet" element={<OnboardingRoute><CryptoWallets /></OnboardingRoute>} />
-              <Route path="/crypto-wallet/add" element={<OnboardingRoute><AddCryptoWallet /></OnboardingRoute>} />
-              <Route path="/crypto-wallet/:id" element={<OnboardingRoute><CryptoWalletDetail /></OnboardingRoute>} />
-              {/* Redirects for legacy routes */}
-              <Route path="/crypto" element={<Navigate to="/crypto-wallet" replace />} />
-              <Route path="/crypto/add" element={<Navigate to="/crypto-wallet/add" replace />} />
-              <Route path="/crypto/:id" element={<Navigate to="/crypto-wallet/:id" replace />} />
-
               {/* Categories */}
               <Route path="/categories" element={<OnboardingRoute><Categories /></OnboardingRoute>} />
-
-              {/* Subscriptions */}
-              <Route path="/subscriptions" element={<OnboardingRoute><Subscriptions /></OnboardingRoute>} />
-              <Route path="/subscriptions/add" element={<OnboardingRoute><AddSubscription /></OnboardingRoute>} />
 
               {/* Support & Legal */}
 

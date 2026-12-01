@@ -1,7 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { parseLocalDate } from "@/lib/dateUtils";
 import { useNavigate } from "react-router-dom";
-import { useSubscriptionAutoLauncher } from "@/hooks/useSubscriptions";
 import { Button } from "@/components/ui/button";
 import { FadeIn, PageTransition } from "@/components/ui/motion";
 import {
@@ -19,7 +18,6 @@ import { useDebts } from "@/hooks/useDebts";
 import { useReceivables } from "@/hooks/useReceivables";
 import { useIncomes } from "@/hooks/useIncomes";
 import { useGoals, useGoalStats } from "@/hooks/useGoals";
-import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { useCreditCards, useCardInstallmentsByMonth } from "@/hooks/useCreditCards";
 import { calculateBalances } from "@/lib/balanceCalculations";
 import { getExpensesForMonth } from "@/lib/recurringExpenses";
@@ -35,25 +33,13 @@ import { CreditCardsCarousel } from "@/components/home/CreditCardsCarousel";
 import { TransactionsSection } from "@/components/home/TransactionsSection";
 import { GoalsSummary } from "@/components/home/GoalsSummary";
 import { BankAccountsSummary } from "@/components/home/BankAccountsSummary";
-import { CryptoSummary } from "@/components/home/CryptoSummary";
 
 // Hooks
-import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { useBankAccounts } from "@/hooks/useBankAccounts";
-import { useCryptoTotalValue, useCryptoInvestedInMonth } from "@/hooks/useCryptoWallets";
 
 export default function Home() {
   const navigate = useNavigate();
-  const { launch } = useSubscriptionAutoLauncher();
   const [selectedMonth, setSelectedMonth] = useState(new Date());
-
-  // Auto launch subscriptions on mount
-  useEffect(() => {
-    launch();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const { preferences } = useUserPreferences();
 
   // Fetch data
   const currentMonthArg = selectedMonth.getMonth();
@@ -69,11 +55,6 @@ export default function Home() {
   const { data: creditCards = [] } = useCreditCards();
   const { data: ccInstallments = [] } = useCardInstallmentsByMonth(selectedMonth);
   const { data: bankAccounts = [] } = useBankAccounts();
-  const { totalValue: cryptoTotal } = useCryptoTotalValue();
-  const { data: cryptoInvested = 0 } = useCryptoInvestedInMonth(currentMonthArg, currentYearArg);
-  const { data: subscriptions = [] } = useSubscriptions();
-
-  const activeSubs = useMemo(() => subscriptions.filter(s => s.status === 'active'), [subscriptions]);
 
   const isLoading = profileLoading || expenseLoading || debtLoading || receivableLoading || incomeLoading || goalLoading;
 
@@ -125,11 +106,10 @@ export default function Home() {
     filteredExpenses,
     filteredDebts,
     selectedMonth,
-    subscriptions,
     goalStats?.totalSaved || 0,
     totalCCInstallments,
     bankTotal
-  ), [filteredIncomes, filteredExpenses, filteredDebts, selectedMonth, subscriptions, goalStats?.totalSaved, totalCCInstallments, bankTotal]);
+  ), [filteredIncomes, filteredExpenses, filteredDebts, selectedMonth, goalStats?.totalSaved, totalCCInstallments, bankTotal]);
 
   const monthLabel = format(selectedMonth, "MMMM yyyy", { locale: ptBR });
   const isCurrentMonth = format(selectedMonth, "yyyy-MM") === format(new Date(), "yyyy-MM");
@@ -183,11 +163,7 @@ export default function Home() {
             <>
               {/* 1. Hero Balance */}
               <FadeIn>
-                <BalanceHero
-                  balance={balanceBreakdown}
-                  cryptoTotal={preferences.cryptoEnabled ? cryptoTotal : 0}
-                  cryptoEnabled={preferences.cryptoEnabled}
-                />
+                <BalanceHero balance={balanceBreakdown} />
               </FadeIn>
 
               {/* 2. Monthly Summary (Income vs Expense) - High Priority */}
@@ -195,8 +171,6 @@ export default function Home() {
                 <MonthlyResult
                   totalIncome={totalIncome}
                   totalSpent={totalSpent + totalCCInstallments}
-                  investedAmount={cryptoInvested}
-                  subscriptionsAmount={activeSubs.reduce((sum, s) => sum + Number(s.amount), 0)}
                 />
               </FadeIn>
 
@@ -207,7 +181,6 @@ export default function Home() {
                   goals={goals}
                   creditCards={creditCards}
                   installments={ccInstallments}
-                  subscriptions={activeSubs}
                   selectedMonth={selectedMonth}
                 />
               </FadeIn>
@@ -232,10 +205,9 @@ export default function Home() {
                 </FadeIn>
               )}
 
-              {/* 5. Bank Accounts & Crypto */}
-              <FadeIn delay={0.2} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* 5. Bank Accounts */}
+              <FadeIn delay={0.2}>
                 <BankAccountsSummary />
-                {preferences.cryptoEnabled && <CryptoSummary />}
               </FadeIn>
 
               {/* 6. Goals */}
@@ -255,7 +227,6 @@ export default function Home() {
                   debts={filteredDebts}
                   receivables={filteredReceivables}
                   creditCardInstallments={ccInstallments}
-                  subscriptions={subscriptions}
                   selectedMonth={selectedMonth}
                 />
               </FadeIn>

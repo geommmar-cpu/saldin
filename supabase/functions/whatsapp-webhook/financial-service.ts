@@ -256,22 +256,7 @@ export async function getBalance(userId: string): Promise<number> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const ccTotal = ccInstallments?.reduce((acc: number, inst: any) => acc + Number(inst.amount), 0) || 0;
 
-    // Subscriptions
-    const { data: subs } = await supabaseAdmin.from('subscriptions')
-        .select('amount, frequency, last_generated_date')
-        .eq('user_id', userId)
-        .eq('status', 'active');
-    
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const subsTotal = subs?.filter((s: any) => {
-        if (!s.last_generated_date) return true;
-        return new Date(s.last_generated_date).getTime() < new Date(monthStart).getTime();
-    }).reduce((acc: number, s: any) => {
-        if (s.frequency === 'yearly') return acc + (Number(s.amount) / 12);
-        return acc + Number(s.amount);
-    }, 0) || 0;
-
-    const saldoComprometido = pendingTotal + debtTotal + ccTotal + subsTotal;
+    const saldoComprometido = pendingTotal + debtTotal + ccTotal;
 
     // 4. Goals Saved (Saldo Guardado)
     const { data: goals } = await supabaseAdmin.from('goals')
@@ -504,25 +489,7 @@ export async function getImportantAlerts(userId: string): Promise<string[]> {
             }
         }
 
-        // 4. Assinaturas (Hoje e Amanhã)
-        const { data: subs } = await supabaseAdmin
-            .from('subscriptions')
-            .select('name, amount, billing_date')
-            .eq('user_id', userId)
-            .eq('status', 'active');
-
-        if (subs) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            subs.forEach((s: any) => {
-                if (s.billing_date === today) {
-                    alerts.push(`📅 *Assinatura Hoje:* ${s.name} (R$ ${formatCurrencyAlert(s.amount)})`);
-                } else if (s.billing_date === tomorrowDay) {
-                    alerts.push(`🕒 *Assinatura Amanhã:* ${s.name} (R$ ${formatCurrencyAlert(s.amount)})`);
-                }
-            });
-        }
-
-        // 5. Dívidas vencendo hoje
+        // 4. Dívidas vencendo hoje
         const { data: debts } = await supabaseAdmin
             .from('debts')
             .select('creditor_name, installment_amount, total_amount, is_installment, due_date')

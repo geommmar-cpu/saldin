@@ -6,10 +6,9 @@ interface MonthlyResultProps {
   totalIncome: number;
   totalSpent: number;
   investedAmount?: number;
-  subscriptionsAmount?: number;
 }
 
-export function MonthlyResult({ totalIncome, totalSpent, investedAmount = 0, subscriptionsAmount }: MonthlyResultProps) {
+export function MonthlyResult({ totalIncome, totalSpent, investedAmount = 0 }: MonthlyResultProps) {
   // Resultado do mês = Entradas - (Saídas + Investimentos)
   // Investimentos saem do banco, então para o fluxo de caixa do MÊS, é uma saída de recurso disponível.
   const totalOutflow = totalSpent + investedAmount;
@@ -55,7 +54,7 @@ export function MonthlyResult({ totalIncome, totalSpent, investedAmount = 0, sub
         </div>
 
         {/* Grid Stats */}
-        <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+        <div className={cn("grid gap-2 pt-1 text-center", investedAmount > 0 ? "grid-cols-3" : "grid-cols-2")}>
           <div className="space-y-1">
             <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
               <div className="w-1.5 h-1.5 rounded-full bg-essential" />
@@ -66,7 +65,7 @@ export function MonthlyResult({ totalIncome, totalSpent, investedAmount = 0, sub
             </p>
           </div>
 
-          <div className="space-y-1 border-x border-border/50 px-1">
+          <div className={cn("space-y-1 px-1", investedAmount > 0 ? "border-x border-border/50" : "border-l border-border/50")}>
             <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
               <div className="w-1.5 h-1.5 rounded-full bg-impulse" />
               <span className="max-w-[100vw] leading-relaxed text-[10px] uppercase font-bold tracking-wider">Saídas</span>
@@ -76,15 +75,17 @@ export function MonthlyResult({ totalIncome, totalSpent, investedAmount = 0, sub
             </p>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
-              <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-              <span className="max-w-[100vw] leading-relaxed text-[10px] uppercase font-bold tracking-wider">Investido</span>
+          {investedAmount > 0 && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
+                <div className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span className="max-w-[100vw] leading-relaxed text-[10px] uppercase font-bold tracking-wider">Investido</span>
+              </div>
+              <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed sm:text-base font-bold text-foreground tracking-tight truncate">
+                {formatCurrency(investedAmount)}
+              </p>
             </div>
-            <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed sm:text-base font-bold text-foreground tracking-tight truncate">
-              {formatCurrency(investedAmount)}
-            </p>
-          </div>
+          )}
         </div>
 
         {/* Footer Result */}
@@ -104,7 +105,7 @@ export function MonthlyResult({ totalIncome, totalSpent, investedAmount = 0, sub
                 {isDeficit ? "Déficit Mensal" : "Sobrou no mês"}
               </p>
               <p className="max-w-[100vw] leading-relaxed text-[10px] opacity-60 leading-tight">
-                (Após gastos e investimentos)
+                {investedAmount > 0 ? "(Após gastos e investimentos)" : "(Após gastos do mês)"}
               </p>
             </div>
           </div>

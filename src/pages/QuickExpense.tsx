@@ -24,7 +24,6 @@ import { useCreditCards, useCreateCreditCardPurchase, useCardInstallmentsByMonth
 import { useExpenses, useCreateExpense, useCreateBulkExpenses } from "@/hooks/useExpenses";
 import { useDebts } from "@/hooks/useDebts";
 import { useIncomes } from "@/hooks/useIncomes";
-import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { useGoalStats } from "@/hooks/useGoals";
 import { useCreateReceivable } from "@/hooks/useReceivables";
 import { useCashAccount } from "@/hooks/useCashAccount";
@@ -106,7 +105,6 @@ export const QuickExpense = () => {
     const { data: incomes = [] } = useIncomes(currentMonthArg, currentYearArg);
     const { data: expensesRepo = [] } = useExpenses("all", currentMonthArg, currentYearArg);
     const { data: debts = [] } = useDebts("active");
-    const { data: subscriptions = [] } = useSubscriptions();
     const { data: goalStats } = useGoalStats();
     const { data: ccInstallments = [] } = useCardInstallmentsByMonth(now);
 
@@ -161,12 +159,11 @@ export const QuickExpense = () => {
         expensesRepo,
         debts,
         now,
-        subscriptions,
         goalStats?.totalSaved || 0,
         totalCCInstallments,
         bankTotal
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    ), [incomes, expensesRepo, debts, subscriptions, goalStats?.totalSaved, totalCCInstallments, bankTotal]);
+    ), [incomes, expensesRepo, debts, goalStats?.totalSaved, totalCCInstallments, bankTotal]);
 
     const newSaldoLivre = currentBalance.saldoLivre - numericAmount;
     const impactPercentage = currentBalance.saldoLivre > 0

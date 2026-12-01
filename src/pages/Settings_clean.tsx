@@ -39,7 +39,6 @@ import {
   Moon,
   Fingerprint,
   Trash2,
-  Bitcoin,
   Camera,
   Loader2,
   Bell,
@@ -51,7 +50,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useWebAuthn } from "@/hooks/useWebAuthn";
 import { useBankAccounts } from "@/hooks/useBankAccounts";
-import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { useCreditCards, useCardInstallmentsByMonth } from "@/hooks/useCreditCards";
 import { exportToCSV } from "@/lib/exportData";
 import { useQueryClient } from "@tanstack/react-query";
@@ -84,7 +82,6 @@ export const Settings = () => {
   const { data: allReceivables } = useReceivables("pending");
   const { data: allGoals } = useGoals("all");
   const { data: goalStats } = useGoalStats();
-  const { data: allSubscriptions = [] } = useSubscriptions();
   const { data: ccInstallments = [] } = useCardInstallmentsByMonth(new Date());
 
   // Keep localStorage in sync with DB value
@@ -177,7 +174,7 @@ export const Settings = () => {
     try {
       // Clear all React Query cache
       queryClient.clear();
-      // Reset local preferences (darkMode + cryptoEnabled are preserved automatically)
+      // Reset local preferences (darkMode is preserved automatically)
       resetPreferences();
       // Sign out from Supabase
       await signOut();
@@ -230,7 +227,6 @@ export const Settings = () => {
         debts: allDebts || [],
         receivables: allReceivables || [],
         goals: allGoals || [],
-        subscriptions: allSubscriptions,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         creditCardInstallments: ccInstallments as any,
         userName: user?.user_metadata?.full_name || profile?.full_name,
@@ -440,24 +436,6 @@ export const Settings = () => {
                 <Switch
                   checked={preferences.darkMode}
                   onCheckedChange={(checked) => updatePreference("darkMode", checked)}
-                />
-              }
-            />
-          </SettingsSection>
-        </FadeIn>
-
-        {/* Funcionalidades Extras */}
-        <FadeIn delay={0.13}>
-          <SettingsSection title="Funcionalidades extras">
-            <SettingsItem
-              icon={Bitcoin}
-              iconColor={preferences.cryptoEnabled ? "text-[#F7931A]" : "text-muted-foreground"}
-              label="Carteira de criptomoedas"
-              description="Controle patrimonial de cripto"
-              action={
-                <Switch
-                  checked={preferences.cryptoEnabled}
-                  onCheckedChange={(checked) => updatePreference("cryptoEnabled", checked)}
                 />
               }
             />

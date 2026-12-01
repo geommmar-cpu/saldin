@@ -8,19 +8,15 @@ import { ArrowDownCircle, AlertCircle, CreditCard, Loader2, Receipt, Banknote, H
 import { PeriodFilter, SourceFilter, EmotionFilter, ItemTypeFilter } from "@/types/expense";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { formatDistanceToNow, isToday, isYesterday, isThisWeek, format, startOfMonth, endOfMonth, isWithinInterval, isBefore, isAfter, subMonths, addMonths } from "date-fns";
+import { formatDistanceToNow, isToday, isYesterday, isThisWeek, format, startOfMonth, endOfMonth, isWithinInterval, isBefore, subMonths, addMonths } from "date-fns";
 import { getExpensesForMonth } from "@/lib/recurringExpenses";
 import { ptBR } from "date-fns/locale";
 import { parseLocalDate, toLocalDateString } from "@/lib/dateUtils";
-import { useSubscriptionAutoLauncher } from "@/hooks/useSubscriptions";
-import { useEffect } from "react";
 import { useExpenses, ExpenseRow } from "@/hooks/useExpenses";
 import { useIncomes, IncomeRow } from "@/hooks/useIncomes";
 import { useDebts, DebtRow } from "@/hooks/useDebts";
 import { useReceivables } from "@/hooks/useReceivables";
 import { useCardInstallmentsByMonth } from "@/hooks/useCreditCards";
-import { useSubscriptions } from "@/hooks/useSubscriptions";
-import { BankLogo } from "@/components/BankLogo";
 
 // Emotion category type based on database enum
 type EmotionCategory = "pilar" | "essencial" | "impulso";
@@ -28,7 +24,7 @@ type EmotionCategory = "pilar" | "essencial" | "impulso";
 // Combined type for list items
 interface HistoryItem {
   id: string;
-  type: "expense" | "income" | "debt" | "credit_card" | "receivable" | "subscription";
+  type: "expense" | "income" | "debt" | "credit_card" | "receivable";
   amount: number;
   description: string;
   category?: EmotionCategory;
@@ -84,7 +80,6 @@ const HistoryItemCard = ({ item, onClick }: HistoryItemCardProps) => {
   const isDebt = item.type === "debt";
   const isReceivable = item.type === "receivable";
   const isCreditCard = item.type === "credit_card";
-  const isSubscription = item.type === "subscription";
   const needsCompletion = item.type === "expense" && !item.category && !item.pending;
 
   const formattedAmount = new Intl.NumberFormat("pt-BR", {
@@ -92,7 +87,7 @@ const HistoryItemCard = ({ item, onClick }: HistoryItemCardProps) => {
     currency: "BRL",
   }).format(item.amount);
 
-  const typeLabel = isIncome ? "Receita" : isDebt ? "Dívida" : isReceivable ? "A receber" : isCreditCard ? "Cartão" : isSubscription ? "Assinatura" : null;
+  const typeLabel = isIncome ? "Receita" : isDebt ? "Dívida" : isReceivable ? "A receber" : isCreditCard ? "Cartão" : null;
   const typeLabelColor = isIncome
     ? "text-essential bg-essential/10"
     : isDebt
@@ -101,9 +96,7 @@ const HistoryItemCard = ({ item, onClick }: HistoryItemCardProps) => {
         ? "text-essential bg-essential/10"
         : isCreditCard
           ? "text-obligation bg-obligation/10"
-          : isSubscription
-            ? "text-primary bg-primary/10"
-            : "";
+          : "";
 
   return (
     <motion.button
@@ -123,7 +116,7 @@ const HistoryItemCard = ({ item, onClick }: HistoryItemCardProps) => {
       <div
         className={cn(
           "flex h-10 w-10 items-center justify-center rounded-full text-lg leading-relaxed flex-shrink-0",
-          isIncome || isReceivable ? "bg-essential/15" : isDebt ? "bg-impulse/10" : isCreditCard ? "bg-obligation/10" : isSubscription ? "bg-primary/10" : "bg-impulse/10"
+          isIncome || isReceivable ? "bg-essential/15" : isDebt ? "bg-impulse/10" : isCreditCard ? "bg-obligation/10" : "bg-impulse/10"
         )}
       >
         {isIncome ? (
@@ -134,8 +127,6 @@ const HistoryItemCard = ({ item, onClick }: HistoryItemCardProps) => {
           <CreditCard className="w-5 h-5 text-impulse" />
         ) : isCreditCard ? (
           <CreditCard className="w-5 h-5 text-obligation" />
-        ) : isSubscription ? (
-          <BankLogo bankName={item.description.replace("Assinatura: ", "")} className="w-12 h-12" />
         ) : (
           <Receipt className="w-5 h-5 text-impulse" />
         )}
@@ -190,7 +181,6 @@ const HistoryItemCard = ({ item, onClick }: HistoryItemCardProps) => {
             (isIncome || isReceivable) && "text-essential",
             isDebt && "text-impulse",
             isCreditCard && "text-obligation",
-            isSubscription && "text-primary",
             item.category === "impulso" && "text-impulse"
           )}
         >
@@ -216,20 +206,12 @@ export const History = () => {
   const location = useLocation();
   const initialTypeFilter = (searchParams.get("type") as ItemTypeFilter) || "all";
 
-  const { launch } = useSubscriptionAutoLauncher();
-
   // Accept selectedMonth from navigation state or default to current month
   const navState = location.state as { selectedMonth?: string } | null;
   const [selectedMonth, setSelectedMonth] = useState(() => {
     if (navState?.selectedMonth) return new Date(navState.selectedMonth);
     return new Date();
   });
-
-  // Auto launch subscriptions on mount
-  useEffect(() => {
-    launch();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("month");
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
@@ -249,9 +231,8 @@ export const History = () => {
   const { data: debts = [], isLoading: debtsLoading } = useDebts("active");
   const { data: receivables = [], isLoading: receivablesLoading } = useReceivables("all");
   const { data: ccInstallments = [], isLoading: ccLoading } = useCardInstallmentsByMonth(selectedMonth);
-  const { data: subscriptions = [], isLoading: subsLoading } = useSubscriptions();
 
-  const isLoading = expensesLoading || incomesLoading || debtsLoading || ccLoading || receivablesLoading || subsLoading;
+  const isLoading = expensesLoading || incomesLoading || debtsLoading || ccLoading || receivablesLoading;
 
   // Transform data to HistoryItem format — filter by selectedMonth
   const historyItems = useMemo(() => {
@@ -268,11 +249,9 @@ export const History = () => {
         ? ` (${expense.installment_number}/${expense.total_installments}x)`
         : "";
 
-      const isSub = expense.description?.startsWith("Assinatura: ");
-
       items.push({
         id: expense.id,
-        type: isSub ? "subscription" : "expense",
+        type: "expense",
         amount: Number(expense.amount),
         description: `${expense.description}${installmentLabel}`,
         category: expense.emotion as EmotionCategory | undefined,
@@ -352,11 +331,9 @@ export const History = () => {
         ? format(parseLocalDate(inst.reference_month), "MMM/yy", { locale: ptBR })
         : undefined;
 
-      const isSub = purchase?.description?.startsWith("Assinatura: ");
-
       items.push({
         id: inst.id,
-        type: isSub ? "subscription" : "credit_card",
+        type: "credit_card",
         amount: Number(inst.amount),
         description: purchase?.description || "Compra no cartão",
         cardName: card?.card_name,
@@ -367,36 +344,9 @@ export const History = () => {
       });
     });
 
-    // Add projected subscriptions
-    subscriptions.forEach(sub => {
-      if (sub.status !== 'active') return;
-
-      // Only show if subscription was already created by this month
-      const subCreatedAt = new Date(sub.created_at);
-      if (isAfter(startOfMonth(subCreatedAt), monthEnd)) return;
-
-      const hasExecuted = items.some(item =>
-        (item.type === "subscription" || item.type === "expense" || item.type === "credit_card") &&
-        item.description.toLowerCase().includes(sub.name.toLowerCase())
-      );
-
-      if (!hasExecuted) {
-        items.push({
-          id: `proj-${sub.id}`,
-          type: "subscription",
-          amount: Number(sub.amount),
-          description: `Assinatura: ${sub.name}`,
-          source: "manual",
-          pending: true,
-          createdAt: new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), sub.billing_date || 1),
-          accountName: "Previsto",
-        });
-      }
-    });
-
     return items;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expenses, incomes, debts, receivables, ccInstallments, subscriptions, monthStart, monthEnd, selectedMonth, isCurrentMonth]);
+  }, [expenses, incomes, debts, receivables, ccInstallments, monthStart, monthEnd, selectedMonth, isCurrentMonth]);
 
   const handleItemClick = (item: HistoryItem) => {
     if (item.type === "income") {
@@ -425,7 +375,7 @@ export const History = () => {
   const filteredItems = historyItems.filter((item) => {
     // Type filter
     if (typeFilter !== "all") {
-      if (typeFilter === "expense" && item.type !== "expense" && item.type !== "credit_card" && item.type !== "subscription") return false;
+      if (typeFilter === "expense" && item.type !== "expense" && item.type !== "credit_card") return false;
       if (typeFilter === "income" && item.type !== "income") return false;
       if (typeFilter === "debt" && item.type !== "debt") return false;
       if (typeFilter === "receivable" && item.type !== "receivable") return false;
@@ -485,15 +435,6 @@ export const History = () => {
   const totalReceivables = filteredItems
     .filter((i) => i.type === "receivable")
     .reduce((acc, e) => acc + e.amount, 0);
-  const activeSubsAmount = subscriptions
-    .filter(s => s.status === 'active')
-    .reduce((sum, s) => sum + Number(s.amount), 0);
-
-  const totalSubscriptions = (isCurrentMonth || isAfter(monthStart, startOfMonth(new Date())))
-    ? activeSubsAmount
-    : filteredItems
-      .filter((i) => i.type === "subscription")
-      .reduce((acc, e) => acc + e.amount, 0);
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("pt-BR", {
@@ -562,7 +503,7 @@ export const History = () => {
           <div className="grid grid-cols-2 gap-2">
             <div className="p-3 rounded-xl bg-card border border-border shadow-soft">
               <p className="max-w-[100vw] leading-relaxed text-xs text-muted-foreground whitespace-nowrap">Total de Gastos</p>
-              <p className="font-semibold text-sm leading-relaxed">{formatCurrency(totalExpenses + totalCreditCard + totalSubscriptions)}</p>
+              <p className="font-semibold text-sm leading-relaxed">{formatCurrency(totalExpenses + totalCreditCard)}</p>
             </div>
             <div className="p-3 rounded-xl bg-essential/5 border border-essential/20 shadow-soft">
               <p className="max-w-[100vw] leading-relaxed text-xs text-muted-foreground whitespace-nowrap">Receitas</p>
@@ -581,10 +522,6 @@ export const History = () => {
             <div className="p-3 rounded-xl bg-obligation/5 border border-obligation/20 shadow-soft">
               <p className="max-w-[100vw] leading-relaxed text-xs text-muted-foreground whitespace-nowrap">Cartão</p>
               <p className="font-semibold text-sm leading-relaxed text-obligation">{formatCurrency(totalCreditCard)}</p>
-            </div>
-            <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 shadow-soft">
-              <p className="max-w-[100vw] leading-relaxed text-xs text-muted-foreground whitespace-nowrap">Assinaturas</p>
-              <p className="font-semibold text-sm leading-relaxed text-primary">{formatCurrency(totalSubscriptions)}</p>
             </div>
           </div>
         </FadeIn>

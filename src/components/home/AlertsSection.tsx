@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { AlertTriangle, CreditCard, Target, Calendar } from "lucide-react";
+import { AlertTriangle, CreditCard, Target } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/balanceCalculations";
@@ -7,7 +7,6 @@ import type { DebtRow } from "@/hooks/useDebts";
 import type { Goal } from "@/types/goal";
 import type { CreditCard as CreditCardType } from "@/types/creditCard";
 import type { CreditCardInstallment, CreditCardPurchase } from "@/types/creditCard";
-import type { Subscription } from "@/types/subscription";
 
 interface AlertItem {
   id: string;
@@ -23,35 +22,13 @@ interface AlertsSectionProps {
   goals: Goal[];
   creditCards: CreditCardType[];
   installments: (CreditCardInstallment & { purchase: CreditCardPurchase & { card: CreditCardType } })[];
-  subscriptions?: Subscription[];
   selectedMonth: Date;
 }
 
-export function AlertsSection({ debts, goals, creditCards, installments, subscriptions = [], selectedMonth }: AlertsSectionProps) {
+export function AlertsSection({ debts, goals, creditCards, installments, selectedMonth }: AlertsSectionProps) {
   const navigate = useNavigate();
   const today = new Date();
   const alerts: AlertItem[] = [];
-
-  // 0. Subscriptions due soon
-  subscriptions.forEach(sub => {
-    if (sub.status !== 'active') return;
-
-    const billingDay = sub.billing_date;
-    const todayDay = today.getDate();
-    const daysUntil = billingDay - todayDay;
-
-    // Show alert if billing is within 3 days or today
-    if (daysUntil >= 0 && daysUntil <= 3) {
-      alerts.push({
-        id: `sub-due-${sub.id}`,
-        icon: <Calendar className="w-4 h-4" />,
-        title: `${sub.name} vence ${daysUntil === 0 ? 'hoje' : `em ${daysUntil}d`}`,
-        description: `Cobrança de ${formatCurrency(sub.amount)}`,
-        color: daysUntil <= 1 ? "text-impulse bg-impulse/10 border-impulse/20" : "text-pleasure bg-pleasure/10 border-pleasure/20",
-        action: () => navigate(`/subscriptions`),
-      });
-    }
-  });
 
   // 1. Credit card due dates approaching
   creditCards.forEach(card => {
