@@ -83,7 +83,7 @@ export default function EditGoal() {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-5">
         <AlertTriangle className="w-12 h-12 text-muted-foreground mb-4" />
-        <h2 className="font-serif text-xl font-bold mb-2">Meta não encontrada</h2>
+        <h2 className="font-serif text-xl font-bold mb-2">Cofrinho não encontrado</h2>
         <Button onClick={() => navigate('/')}>Voltar</Button>
       </div>
     );
@@ -128,7 +128,7 @@ export default function EditGoal() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
-            <h1 className="font-serif text-xl font-bold">Editar Meta</h1>
+            <h1 className="font-serif text-xl font-bold">Editar Cofrinho</h1>
             <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed text-muted-foreground">
               Guardado: {formatCurrency(Number(goal.current_amount))}
             </p>
@@ -245,7 +245,7 @@ export default function EditGoal() {
           </div>
         </FadeIn>
 
-        {/* Meta para outra pessoa */}
+        {/* Cofrinho para outra pessoa */}
         <FadeIn delay={0.28}>
           <Card className="p-4">
             <div className="flex items-center justify-between gap-3">
@@ -254,7 +254,7 @@ export default function EditGoal() {
                   <Users className="w-5 h-5 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed font-medium">Meta para outra pessoa</p>
+                  <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed font-medium">Cofrinho para outra pessoa</p>
                   <p className="max-w-[100vw] leading-relaxed text-xs text-muted-foreground">
                     Não afeta seu saldo livre
                   </p>

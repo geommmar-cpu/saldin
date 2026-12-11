@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Landmark } from "lucide-react";
+import { Banknote, Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getBankLogoUrl } from "@/lib/bankLogos";
 
@@ -20,7 +20,8 @@ export function BankLogo({
 }: BankLogoProps) {
     const [imgError, setImgError] = useState(false);
     const logoUrl = getBankLogoUrl(bankName);
-    const showImage = logoUrl && !imgError;
+    const isCash = bankName?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes("dinheiro");
+    const showImage = logoUrl && !imgError && !isCash;
 
     const sizeClasses = {
         sm: "w-6 h-6",
@@ -61,7 +62,9 @@ export function BankLogo({
             )}
             style={color ? { backgroundColor: color + "20" } : {}}
         >
-            {bankName && bankName !== "Outro" && bankName !== "outros" ? (
+            {isCash ? (
+                <Banknote className={cn(iconSizeClasses[size], "w-5 h-5 text-emerald-600")} />
+            ) : bankName && bankName !== "Outro" && bankName !== "outros" ? (
                 <span className={cn(
                     "font-bold text-[10px] tracking-tighter leading-none",
                     !color && "text-muted-foreground"

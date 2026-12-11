@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, TrendingUp, TrendingDown, CreditCard, Target, Wallet, X, ArrowLeftRight } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, CreditCard, PiggyBank, Wallet, X, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +28,8 @@ const actions = [
         delay: 0.15
     },
     {
-        label: "Nova Meta",
-        icon: Target,
+        label: "Novo Cofrinho",
+        icon: PiggyBank,
         path: "/goals/add",
         color: "bg-emerald-500 text-white hover:bg-emerald-600",
         delay: 0.2

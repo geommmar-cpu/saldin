@@ -98,7 +98,7 @@ export default function GoalDetail() {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-5">
         <AlertTriangle className="w-12 h-12 text-muted-foreground mb-4" />
-        <h2 className="font-serif text-xl font-bold mb-2">Meta não encontrada</h2>
+        <h2 className="font-serif text-xl font-bold mb-2">Cofrinho não encontrado</h2>
         <Button onClick={() => navigate('/')}>Voltar</Button>
       </div>
     );
@@ -305,7 +305,7 @@ export default function GoalDetail() {
                   {Math.round(progress)}% do objetivo
                 </span>
                 <span className="font-medium text-white/90">
-                  Meta: {formatCurrency(Number(goal.target_amount))}
+                  Objetivo: {formatCurrency(Number(goal.target_amount))}
                 </span>
               </div>
             </div>
@@ -447,7 +447,7 @@ export default function GoalDetail() {
             <p className="max-w-[100vw] leading-relaxed text-xs text-muted-foreground mt-2">
               {goal.is_personal !== false
                 ? "Este valor será subtraído do seu Saldo Livre"
-                : "Meta para terceiro — não afeta seu saldo"}
+                : "Cofrinho para terceiro — não afeta seu saldo"}
             </p>
           </div>
           <DialogFooter>
@@ -499,7 +499,7 @@ export default function GoalDetail() {
               <AlertTriangle className="w-3 h-3" />
               {goal.is_personal !== false
                 ? "Este valor voltará para seu Saldo Livre"
-                : "Meta para terceiro — não afeta seu saldo"}
+                : "Cofrinho para terceiro — não afeta seu saldo"}
             </p>
           </div>
           <DialogFooter>

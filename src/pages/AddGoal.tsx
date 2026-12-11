@@ -124,7 +124,7 @@ export default function AddGoal() {
             <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <h1 className="font-serif text-xl font-semibold">Nova Meta</h1>
+            <h1 className="font-serif text-xl font-semibold">Novo Cofrinho</h1>
           </div>
         </header>
 

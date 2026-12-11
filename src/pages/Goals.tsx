@@ -8,7 +8,6 @@ import { BottomNav } from "@/components/BottomNav";
 import { FadeIn } from "@/components/ui/motion";
 import {
   Plus,
-  Target,
   ChevronRight,
   Loader2,
   Sparkles,
@@ -34,7 +33,7 @@ const goalColors: Record<string, { bg: string; text: string; border: string }> =
 
 // Ícones disponíveis
 const goalIcons: Record<string, React.ElementType> = {
-  target: Target,
+  target: PiggyBank,
   piggy: PiggyBank,
   trending: TrendingUp,
   sparkles: Sparkles,
@@ -72,7 +71,7 @@ export default function Goals() {
   };
 
   const getIcon = (icon: string | null) => {
-    return goalIcons[icon || 'target'] || Target;
+    return goalIcons[icon || 'target'] || PiggyBank;
   };
 
   return (
@@ -86,7 +85,7 @@ export default function Goals() {
             </Button>
             <FadeIn>
               <div>
-                <h1 className="font-serif text-xl font-semibold">Metas</h1>
+                <h1 className="font-serif text-xl font-semibold">Cofrinho</h1>
                 <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed text-muted-foreground">
                   Organize seu dinheiro em caixinhas
                 </p>
@@ -174,7 +173,7 @@ export default function Goals() {
             {goals.length === 0 ? (
               <Card className="p-8 text-center">
                 <div className="w-16 h-16 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
-                  <Target className="w-8 h-8 text-muted-foreground" />
+                  <PiggyBank className="w-8 h-8 text-muted-foreground" />
                 </div>
                 <h3 className="font-semibold mb-2">Nenhuma meta encontrada</h3>
                 <p className="max-w-[100vw] leading-relaxed text-sm leading-relaxed text-muted-foreground mb-4">

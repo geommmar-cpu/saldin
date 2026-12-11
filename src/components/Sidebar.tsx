@@ -6,7 +6,7 @@ import {
   CreditCard,
   HandCoins,
   Tag,
-  Target,
+  PiggyBank,
   Settings,
   MessageCircle,
   Building2,
@@ -38,7 +38,7 @@ const mainNavItems: NavItem[] = [
   { path: "/history", icon: History, label: "Movimentações" },
   { path: "/reports", icon: BarChart4, label: "Relatórios e Análise", highlight: true },
   { path: "/banks", icon: Building2, label: "Contas Bancárias" },
-  { path: "/goals", icon: Target, label: "Metas", highlight: true },
+  { path: "/goals", icon: PiggyBank, label: "Cofrinho", highlight: true },
   { path: "/overview", icon: Clock, label: "Parcelas Futuras" },
 
   { path: "/debts", icon: CreditCard, label: "Dívidas" },

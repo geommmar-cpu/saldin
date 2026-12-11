@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Home,
   PlusCircle,
-  Target,
+  PiggyBank,
   CreditCard,
   MoreHorizontal,
   ArrowDownCircle,
@@ -34,7 +34,7 @@ const navItems = [
 
 const moreItems = [
   { icon: CreditCard, label: "Meus Cartões", path: "/cards", desc: "Gerenciar cartões e faturas" },
-  { icon: Target, label: "Metas e Objetivos", path: "/goals", desc: "Planeje seus sonhos" },
+  { icon: PiggyBank, label: "Cofrinho", path: "/goals", desc: "Planeje seus sonhos" },
   { icon: Clock, label: "Histórico", path: "/history", desc: "Ver todas as movimentações" },
   { icon: Landmark, label: "Contas Bancárias", path: "/banks", desc: "Gerenciar contas e saldos" },
   { icon: Upload, label: "Importar Fatura", path: "/cards/import", desc: "Importar PDF ou CSV de fatura" },
@@ -107,7 +107,7 @@ export function BottomNav() {
               ) : location.pathname.startsWith("/cards") ? (
                 <CreditCard className="h-7 w-7 text-primary-foreground" />
               ) : location.pathname.startsWith("/goals") ? (
-                <Target className="h-7 w-7 text-primary-foreground" />
+                <PiggyBank className="h-7 w-7 text-primary-foreground" />
               ) : location.pathname.startsWith("/receivables") ? (
                 <HandCoins className="h-7 w-7 text-primary-foreground" />
               ) : (

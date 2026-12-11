@@ -10,7 +10,6 @@ import {
   Gamepad2,
   Shirt,
   Heart,
-  Target,
   ShieldCheck,
   Smartphone,
   Bike
@@ -91,7 +90,7 @@ const getGoalTheme = (name: string) => {
 
   // Default Theme (Abstract)
   return {
-    icon: Target,
+    icon: PiggyBank,
     image: "https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=500&auto=format&fit=crop", // Abstract gradient
     overlay: "bg-teal-900/40"
   };
@@ -108,9 +107,9 @@ export function GoalsSummary({ goals, totalSaved, totalTarget }: GoalsSummaryPro
       <div className="px-1 flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-            <Target className="w-4 h-4 text-primary" />
+            <PiggyBank className="w-4 h-4 text-primary" />
           </div>
-          <h3 className="max-w-[100vw] leading-relaxed text-sm leading-relaxed font-semibold text-foreground uppercase tracking-wider">Minhas Metas</h3>
+          <h3 className="max-w-[100vw] leading-relaxed text-sm leading-relaxed font-semibold text-foreground uppercase tracking-wider">Meu Cofrinho</h3>
         </div>
         <Button
           variant="ghost"
@@ -219,7 +218,7 @@ export function GoalsSummary({ goals, totalSaved, totalTarget }: GoalsSummaryPro
               <Plus className="w-4 h-4 text-muted-foreground" />
             </div>
             <span className="max-w-[100vw] leading-relaxed text-[10px] font-medium text-muted-foreground text-center leading-tight">
-              Nova Meta
+              Novo Cofrinho
             </span>
           </div>
         </div>
