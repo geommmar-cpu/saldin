@@ -13,6 +13,18 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// Rescue stale clients: if a lazy chunk from an old deploy is missing
+// (404), reload once so the new service worker/index takes over.
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  const key = "saldin-chunk-reload-at";
+  const last = Number(sessionStorage.getItem(key) || 0);
+  if (Date.now() - last > 10000) {
+    sessionStorage.setItem(key, String(Date.now()));
+    window.location.reload();
+  }
+});
+
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
