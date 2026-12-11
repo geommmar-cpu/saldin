@@ -22,6 +22,10 @@ export default defineConfig(({ mode }) => ({
             includeAssets: ["favicon.ico", "apple-touch-icon.png", "pwa-192x192.png", "pwa-512x512.png"],
             manifest: false, // We're using our own manifest.json
             workbox: {
+                // New SW must activate immediately instead of waiting for all
+                // old clients to close (mobile PWAs otherwise stay stuck).
+                skipWaiting: true,
+                clientsClaim: true,
                 globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,flo}"],
                 runtimeCaching: [
                     {
