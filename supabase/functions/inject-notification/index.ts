@@ -5,12 +5,13 @@ import { generateTransactionCode, formatPremiumMessage } from "../whatsapp-webho
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const META_ACCESS_TOKEN = Deno.env.get("META_ACCESS_TOKEN");
-const META_PHONE_NUMBER_ID = Deno.env.get("META_PHONE_NUMBER_ID");
+const EVOLUTION_API_URL = Deno.env.get("EVOLUTION_API_URL")!;
+const EVOLUTION_API_KEY = Deno.env.get("EVOLUTION_API_KEY")!;
+const EVOLUTION_INSTANCE = Deno.env.get("EVOLUTION_INSTANCE")!;
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-console.log(`🔑 Credential Check: ID starting with "${META_PHONE_NUMBER_ID?.substring(0, 4)}...", Token starting with "${META_ACCESS_TOKEN?.substring(0, 7)}..."`);
+console.log(`🔑 Evolution Config: URL: ${EVOLUTION_API_URL}, Instance: ${EVOLUTION_INSTANCE}`);
 
 // ─── Tipos de Padrão de Notificação ───
 type ParsedPatternType = 'normal' | 'withdrawal' | 'transfer';
@@ -148,65 +149,33 @@ function normalizeTo(phone: string): string {
 }
 
 async function sendWhatsApp(to: string, text: string): Promise<{ ok: boolean; errorCode?: number }> {
-    const cleanTo = normalizeTo(to);
+    const number = to.split('@')[0];
+    const url = `${EVOLUTION_API_URL}/message/sendText/${EVOLUTION_INSTANCE}`;
     
-    if (!META_ACCESS_TOKEN || !META_PHONE_NUMBER_ID) {
-        console.error("❌ sendWhatsApp SKIPPED: META_ACCESS_TOKEN or META_PHONE_NUMBER_ID is not configured!");
-        return { ok: false };
-    }
-
-    const sendMessage = async (recipient: string) => {
-        const url = `https://graph.facebook.com/v22.0/${META_PHONE_NUMBER_ID}/messages`;
-        const body = {
-            messaging_product: "whatsapp",
-            to: recipient,
-            type: "text",
-            text: { body: text },
-        };
-        
-        console.log(`📡 Sending to Meta: ${recipient} | Body length: ${text.length}`);
+    try {
+        console.log(`📡 Sending to Evolution: ${number} | Body length: ${text.length}`);
         
         const res = await fetch(url, {
             method: "POST",
             headers: { 
-                Authorization: `Bearer ${META_ACCESS_TOKEN}`, 
+                "apikey": EVOLUTION_API_KEY,
                 "Content-Type": "application/json" 
             },
-            body: JSON.stringify(body),
+            body: JSON.stringify({
+                number: number,
+                text: text,
+                options: { delay: 1200, presence: "composing" }
+            }),
         });
         
-        return await res.json();
-    };
-
-    try {
-        let data = await sendMessage(cleanTo);
-        
-        // If it fails with #100 and it's a 12-digit number, try adding the 9
-        // OR if it's 13 digits, we already tried 12. Let's try 13 if it failed?
-        if (data.error && data.error.code === 100) {
-            console.warn(`⚠️ Meta rejected ${cleanTo}. Trying variation...`);
-            let variation = cleanTo;
-            if (cleanTo.startsWith("55") && cleanTo.length === 12) {
-                // Try 13 digits (add the 9)
-                variation = cleanTo.substring(0, 4) + "9" + cleanTo.substring(4);
-            } else if (cleanTo.startsWith("55") && cleanTo.length === 13) {
-                // Try 12 digits (remove the 9)
-                variation = cleanTo.substring(0, 4) + cleanTo.substring(5);
-            }
-            
-            if (variation !== cleanTo) {
-                console.log(`🔄 Retrying with variation: ${variation}`);
-                data = await sendMessage(variation);
-            }
+        if (res.ok) {
+            console.log(`✅ WhatsApp sent to ${number}`);
+            return { ok: true };
+        } else {
+            const data = await res.json();
+            console.error("❌ Evolution send failure:", JSON.stringify(data));
+            return { ok: false };
         }
-
-        if (data.error) {
-            console.error("❌ sendWhatsApp final failure:", JSON.stringify(data.error));
-            return { ok: false, errorCode: data.error.code };
-        }
-        
-        console.log(`✅ WhatsApp sent to ${cleanTo}`);
-        return { ok: true };
     } catch (e) {
         console.error("sendWhatsApp exception:", e);
         return { ok: false };
@@ -218,130 +187,34 @@ async function sendWhatsAppTemplate(
     templateName: string,
     params: string[]
 ): Promise<boolean> {
-    if (!META_ACCESS_TOKEN || !META_PHONE_NUMBER_ID) return false;
-    
-    const cleanTo = normalizeTo(to);
-    const url = `https://graph.facebook.com/v22.0/${META_PHONE_NUMBER_ID}/messages`;
-
-    const sendRequest = async (recipient: string) => {
-        // Limpeza de parâmetros para evitar rejeição da Meta por caracteres suspeitos ou excesso de tamanho
-        const sanitizedParams = params.map(p => {
-            let clean = String(p || "")
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // Remove acentos
-                .replace(/[^\w\s\d,.]/g, "") // Remove tudo que não for letra, espaço, número, vírgula ou ponto
-                .substring(0, 60) // Limite de 60 caracteres por variável
-                .trim();
-            return clean;
-        });
-
-        console.info(`📤 Sending Template to ${recipient}:`, JSON.stringify(sanitizedParams));
-
-        const payload = {
-            messaging_product: "whatsapp",
-            to: recipient,
-            type: "template",
-            template: {
-                name: templateName,
-                language: { code: "pt_BR" },
-                components: [{
-                    type: "body",
-                    parameters: sanitizedParams.map(p => ({ type: "text", text: p })),
-                }],
-            },
-        };
-        
-        const res = await fetch(url, {
-            method: "POST",
-            headers: { 
-                Authorization: `Bearer ${META_ACCESS_TOKEN}`, 
-                "Content-Type": "application/json" 
-            },
-            body: JSON.stringify(payload),
-        });
-        return await res.json();
-    };
-
-    try {
-        let data = await sendRequest(cleanTo);
-
-        // Se falhar com #100, tenta a variação do número (com/sem o 9)
-        if (data.error && data.error.code === 100) {
-            console.warn(`⚠️ Template rejected for ${cleanTo}. Trying variation...`);
-            let variation = cleanTo;
-            if (cleanTo.startsWith("55") && cleanTo.length === 12) {
-                variation = cleanTo.substring(0, 4) + "9" + cleanTo.substring(4);
-            } else if (cleanTo.startsWith("55") && cleanTo.length === 13) {
-                variation = cleanTo.substring(0, 4) + cleanTo.substring(5);
-            }
-
-            if (variation !== cleanTo) {
-                console.log(`🔄 Retrying template with variation: ${variation}`);
-                data = await sendRequest(variation);
-            }
-        }
-
-        if (data.error) {
-            console.error(`❌ Template '${templateName}' failure:`, JSON.stringify(data.error, null, 2));
-            return false;
-        }
-        
-        console.info(`✅ Template '${templateName}' sent to ${cleanTo}`);
-        return true;
-    } catch (e) {
-        console.error("sendWhatsAppTemplate exception:", e);
-        return false;
-    }
+    // Para Evolution API, não usamos templates da Meta. Enviamos o texto formatado.
+    console.log(`ℹ️ [Evolution] Template '${templateName}' converted to text for ${to}`);
+    const text = `*${templateName.toUpperCase()}*\n\n${params.join('\n')}`;
+    const res = await sendWhatsApp(to, text);
+    return res.ok;
 }
 
 async function sendInteractive(to: string, text: string, buttons: { id: string; title: string }[]): Promise<{ ok: boolean; errorCode?: number }> {
-    if (!META_ACCESS_TOKEN || !META_PHONE_NUMBER_ID) return { ok: false };
-    const cleanTo = normalizeTo(to);
+    const number = to.split('@')[0];
+    const url = `${EVOLUTION_API_URL}/message/sendButtons/${EVOLUTION_INSTANCE}`;
+    
     try {
-        const url = `https://graph.facebook.com/v22.0/${META_PHONE_NUMBER_ID}/messages`;
         const res = await fetch(url, {
             method: "POST",
-            headers: { Authorization: `Bearer ${META_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+            headers: { "apikey": EVOLUTION_API_KEY, "Content-Type": "application/json" },
             body: JSON.stringify({
-                messaging_product: "whatsapp",
-                to: cleanTo,
-                type: "interactive",
-                interactive: {
-                    type: "button",
-                    body: { text },
-                    action: { buttons: buttons.map((b) => ({ type: "reply", reply: { id: b.id, title: b.title } })) },
-                },
+                number: number,
+                buttons: buttons.map(b => ({
+                    buttonId: b.id,
+                    buttonText: { displayText: b.title },
+                    type: 1
+                })),
+                text: text
             }),
         });
-        const data = await res.json();
         
-        if (data.error && data.error.code === 100) {
-            console.warn(`⚠️ Meta rejected ${cleanTo}. Trying variation...`);
-            let variation = cleanTo;
-            if (cleanTo.startsWith("55") && cleanTo.length === 12) {
-                variation = cleanTo.substring(0, 4) + "9" + cleanTo.substring(4);
-            } else if (cleanTo.startsWith("55") && cleanTo.length === 13) {
-                variation = cleanTo.substring(0, 4) + cleanTo.substring(5);
-            }
-
-            if (variation !== cleanTo) {
-                const res2 = await fetch(url, {
-                    method: "POST",
-                    headers: { Authorization: `Bearer ${META_ACCESS_TOKEN}`, "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                         messaging_product: "whatsapp",
-                         to: variation,
-                         type: "interactive",
-                         interactive: { type: "button", body: { text }, action: { buttons: buttons.map((b) => ({ type: "reply", reply: { id: b.id, title: b.title } })) } }
-                    })
-                });
-                const data2 = await res2.json();
-                if (data2.error) return { ok: false, errorCode: data2.error.code };
-                return { ok: true };
-            }
-        }
-
-        if (data.error) return { ok: false, errorCode: data.error.code };
-        return { ok: true };
+        if (res.ok) return { ok: true };
+        return { ok: false };
     } catch (e) {
         console.error("sendInteractive error:", e);
         return { ok: false };
@@ -506,21 +379,18 @@ async function findUserByPhone(phone: string) {
 
 // ─── Mostra "digitando" no WhatsApp ───
 async function sendTypingIndicator(to: string): Promise<void> {
-    if (!META_ACCESS_TOKEN || !META_PHONE_NUMBER_ID) return;
+    const number = to.split('@')[0];
     try {
-        const url = `https://graph.facebook.com/v22.0/${META_PHONE_NUMBER_ID}/messages`;
+        const url = `${EVOLUTION_API_URL}/chat/presenceUpdate/${EVOLUTION_INSTANCE}`;
         await fetch(url, {
             method: "POST",
             headers: {
-                "Authorization": `Bearer ${META_ACCESS_TOKEN}`,
+                "apikey": EVOLUTION_API_KEY,
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                messaging_product: "whatsapp",
-                recipient_type: "individual",
-                to: normalizeTo(to),
-                type: "sender_action",
-                sender_action: "typing_on"
+                number: number,
+                presence: "composing"
             })
         });
     } catch (e) {
@@ -882,8 +752,8 @@ Deno.serve(async (req: Request) => {
 
     const url = new URL(req.url);
     
-    // Log de conferência para bater com o painel da Meta
-    console.log(`🔑 Using META_PHONE_NUMBER_ID: ${META_PHONE_NUMBER_ID?.substring(0, 5)}... | Token starts with: ${META_ACCESS_TOKEN?.substring(0, 7)}...`);
+    // Log de conferência para Evolution API
+    console.log(`🔑 Using Evolution Instance: ${EVOLUTION_INSTANCE}`);
 
     try {
         // ════════════════════════════════════════════
