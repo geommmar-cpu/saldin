@@ -26,64 +26,41 @@ interface AccountCardProps {
 
 function AccountCard({ account, isDefault }: AccountCardProps) {
   const isCash = isCashAccount(account);
-  // Use the emerald/teal theme for cash, otherwise detect from bank name
   const bankTheme = isCash ? BANK_THEMES.dinheiro : detectBank(account.bank_name, account.bank_key);
   const isNegative = Number(account.current_balance) < 0;
 
   return (
     <motion.div
-      className="w-full h-[132px] rounded-[1.5rem] p-4 relative overflow-hidden shadow-md group cursor-pointer transition-transform active:scale-[0.99] border-0"
+      className="w-full rounded-2xl px-4 py-3.5 relative bg-card border border-border shadow-sm group cursor-pointer transition-transform active:scale-[0.99] flex items-center gap-3"
     >
-      {/* Dynamic Background */}
-      <div className={cn(
-        "absolute inset-0 bg-gradient-to-br opacity-100 transition-all duration-300",
-        bankTheme.gradient || "from-slate-700 to-slate-900"
-      )} />
-
-      {/* Special Image for Cash Account (Hands holding money) */}
-      {isCash && (
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-overlay"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1607863680077-0b23b0c07abe?q=80&w=400&auto=format&fit=crop')" }}
-        />
-      )}
-
-      {/* Textures */}
-      <div className="absolute inset-0 bg-foreground/10" />
-      <div className="absolute -right-8 -top-8 w-24 h-24 bg-background/10 rounded-full blur-2xl pointer-events-none" />
-
-      {/* Content */}
-      <div className="relative z-10 flex flex-col h-full justify-between text-white">
-        {/* Header: Icon & Name */}
-        <div className="flex flex-col items-start gap-2">
-          <BankLogo
-            bankName={account.bank_name}
-            className="w-9 h-9 border-white/20 bg-background/20 backdrop-blur-md"
-            iconClassName="text-white"
-            size="md"
+      <BankLogo
+        bankName={account.bank_name}
+        className="w-10 h-10 shrink-0 border border-border bg-muted/50"
+        size="md"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground truncate tracking-tight flex items-center gap-1.5">
+          <span
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: bankTheme.color }}
+            aria-hidden
           />
-          <p className="max-w-[100vw] leading-relaxed text-xs font-bold opacity-90 truncate w-full tracking-tight">
-            {account.bank_name}
-          </p>
-        </div>
-
+          {account.bank_name}
+        </p>
+        <p className="text-[11px] text-muted-foreground tracking-wide">Saldo atual</p>
+      </div>
+      <div className="text-right shrink-0">
+        <p className={cn(
+          "text-base font-bold tracking-tight truncate",
+          isNegative ? "text-destructive" : "text-foreground"
+        )}>
+          {formatCurrency(Number(account.current_balance))}
+        </p>
         {isDefault && (
-          <div className="absolute top-4 right-4 bg-background/20 backdrop-blur-md rounded-full p-1 border border-white/20 flex items-center gap-1 pr-2">
-            <PhoneIcon className="w-3 h-3 text-white" />
-            <span className="max-w-[100vw] leading-relaxed text-[8px] font-bold uppercase tracking-tighter text-white">Principal</span>
-          </div>
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground mt-0.5">
+            <PhoneIcon className="w-3 h-3" /> Principal
+          </span>
         )}
-
-        {/* Balance */}
-        <div>
-          <p className="max-w-[100vw] leading-relaxed text-[10px] uppercase tracking-wider opacity-70 mb-0.5">Saldo Atual</p>
-          <p className={cn(
-            "font-sans text-lg leading-relaxed font-bold tracking-tight drop-shadow-md truncate",
-            isNegative ? "text-red-200" : "text-white"
-          )}>
-            {formatCurrency(Number(account.current_balance))}
-          </p>
-        </div>
       </div>
     </motion.div>
   );
