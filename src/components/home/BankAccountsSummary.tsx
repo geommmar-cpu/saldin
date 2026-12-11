@@ -32,7 +32,7 @@ function AccountCard({ account, isDefault }: AccountCardProps) {
 
   return (
     <motion.div
-      className="snap-center shrink-0 w-[160px] h-[160px] rounded-[1.5rem] p-4 relative overflow-hidden shadow-md group cursor-pointer transition-transform active:scale-95 border-0"
+      className="w-full h-[132px] rounded-[1.5rem] p-4 relative overflow-hidden shadow-md group cursor-pointer transition-transform active:scale-[0.99] border-0"
     >
       {/* Dynamic Background */}
       <div className={cn(
@@ -174,19 +174,13 @@ export function BankAccountsSummary() {
         </p>
       </div>
 
-      <div
-        className="w-full max-w-full pb-6 pt-2"
-        style={{
-          overflowX: 'auto',
-          WebkitOverflowScrolling: 'touch'
-        }}
-      >
-        <div className="flex gap-4 snap-x snap-mandatory min-w-full w-max px-4">
+      <div className="w-full pt-1">
+        <div className="flex flex-col gap-3 px-1">
           {sortedAccounts.map((account) => (
             <div
               key={account.id}
               onClick={() => handleAccountClick(account)}
-              className="snap-center shrink-0"
+              className="w-full"
             >
               <AccountCard
                 account={account}
@@ -199,13 +193,13 @@ export function BankAccountsSummary() {
           {/* Add New Account */}
           <div
             onClick={() => navigate("/banks/add")}
-            className="snap-center shrink-0 w-[60px] h-[160px] rounded-[1.5rem] border-2 border-dashed border-muted-foreground/20 bg-muted/30 hover:bg-muted/50 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors"
+            className="w-full h-[64px] rounded-[1.5rem] border-2 border-dashed border-muted-foreground/20 bg-muted/30 hover:bg-muted/50 flex items-center justify-center gap-2 cursor-pointer transition-colors"
           >
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
               <Plus className="w-4 h-4 text-muted-foreground" />
             </div>
             <span className="max-w-[100vw] leading-relaxed text-[10px] font-medium text-muted-foreground text-center leading-tight">
-              Nova<br />Conta
+              Nova Conta
             </span>
           </div>
         </div>

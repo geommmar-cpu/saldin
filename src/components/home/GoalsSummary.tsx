@@ -122,14 +122,8 @@ export function GoalsSummary({ goals, totalSaved, totalTarget }: GoalsSummaryPro
         </Button>
       </div>
 
-      <div
-        className="w-full max-w-full pb-6 pt-2"
-        style={{
-          overflowX: 'auto',
-          WebkitOverflowScrolling: 'touch'
-        }}
-      >
-        <div className="flex gap-4 snap-x snap-mandatory min-w-full w-max px-4">
+      <div className="w-full pt-1">
+        <div className="flex flex-col gap-3 px-1">
           {activeGoals.map((goal) => {
             const theme = getGoalTheme(goal.name);
             const Icon = theme.icon;
@@ -140,7 +134,7 @@ export function GoalsSummary({ goals, totalSaved, totalTarget }: GoalsSummaryPro
               <motion.div
                 key={goal.id}
                 onClick={() => navigate(`/goals/${goal.id}`)}
-                className="snap-center shrink-0 w-[170px] h-[220px] rounded-[2rem] p-5 relative overflow-hidden shadow-large group cursor-pointer border border-white/10 active:scale-95 transition-transform"
+                className="w-full h-[180px] rounded-[2rem] p-5 relative overflow-hidden shadow-large group cursor-pointer border border-white/10 active:scale-[0.99] transition-transform"
               >
                 {/* Image background with zoom effect on hover */}
                 <div
@@ -219,18 +213,15 @@ export function GoalsSummary({ goals, totalSaved, totalTarget }: GoalsSummaryPro
           {/* Add New Goal Card */}
           <div
             onClick={() => navigate("/goals/add")}
-            className="snap-center shrink-0 w-[60px] h-[200px] rounded-[1.5rem] border-2 border-dashed border-muted-foreground/20 bg-muted/30 hover:bg-muted/50 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors"
+            className="w-full h-[64px] rounded-[1.5rem] border-2 border-dashed border-muted-foreground/20 bg-muted/30 hover:bg-muted/50 flex items-center justify-center gap-2 cursor-pointer transition-colors"
           >
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
               <Plus className="w-4 h-4 text-muted-foreground" />
             </div>
             <span className="max-w-[100vw] leading-relaxed text-[10px] font-medium text-muted-foreground text-center leading-tight">
-              Nova<br />Meta
+              Nova Meta
             </span>
           </div>
-
-          {/* Spacer so last item isn't flush with edge */}
-          <div className="w-2 shrink-0" />
         </div>
       </div>
     </div>
